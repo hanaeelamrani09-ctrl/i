@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year 2027</title>
+<style>
+  @import url('https://googleapis.com');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: #0b0e14;
+    color: #e2e8f0;
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 20px;
+    background-image: 
+      radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.08) 0%, transparent 40%);
+  }
+
+  /* 3D Magic Cube Styling */
+  .scene {
+    width: 120px;
+    height: 120px;
+    perspective: 600px;
+    margin-bottom: 45px;
+    cursor: pointer;
+  }
+
+  .cube {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: spin 10s infinite linear;
+    transition: animation-duration 0.3s ease;
+  }
+
+  .scene:hover .cube {
+    animation-duration: 3s;
+  }
+
+  .face {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 4px;
+    padding: 4px;
+    background: #0f172a;
+    border: 2px solid #1e293b;
+    border-radius: 8px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.6);
+  }
+
+  .sticker {
+    border-radius: 4px;
+    opacity: 0.9;
+  }
+
+  /* Classic Magic Cube Colors */
+  .front  { transform: rotateY(0deg) translateZ(60px); }
+  .front .sticker { background: #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.4); }
+
+  .back   { transform: rotateY(180deg) translateZ(60px); }
+  .back .sticker { background: #4ade80; box-shadow: 0 0 8px rgba(74, 222, 128, 0.4); }
+
+  .right  { transform: rotateY(90deg) translateZ(60px); }
+  .right .sticker { background: #f43f5e; box-shadow: 0 0 8px rgba(244, 63, 94, 0.4); }
+
+  .left   { transform: rotateY(-90deg) translateZ(60px); }
+  .left .sticker { background: #fb923c; box-shadow: 0 0 8px rgba(251, 146, 60, 0.4); }
+
+  .top    { transform: rotateX(90deg) translateZ(60px); }
+  .top .sticker { background: #f8fafc; box-shadow: 0 0 8px rgba(248, 250, 252, 0.4); }
+
+  .bottom { transform: rotateX(-90deg) translateZ(60px); }
+  .bottom .sticker { background: #facc15; box-shadow: 0 0 8px rgba(250, 204, 21, 0.4); }
+
+  @keyframes spin {
+    0%   { transform: rotateX(-20deg) rotateY(0deg); }
+    100% { transform: rotateX(-20deg) rotateY(360deg); }
+  }
+
+  /* Card Container */
+  .card {
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    backdrop-filter: blur(12px);
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  }
+
+  .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.1);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+
+  h1 {
+    font-size: 2rem;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  p {
+    color: #94a3b8;
+    line-height: 1.6;
+    font-size: 1rem;
+    margin-bottom: 24px;
+  }
+
+  /* Morse Code Section */
+  .morse-box {
+    background: #090d16;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .morse-code {
+    color: #a855f7;
+    font-size: 1.05rem;
+    letter-spacing: 2px;
+    word-break: break-word;
+    line-height: 1.5;
+  }
+
+  .decoded-text {
+    margin-top: 10px;
+    font-size: 0.9rem;
+    color: #4ade80;
+    min-height: 22px;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .decoded-text.visible {
+    opacity: 1;
+  }
+
+  button {
+    background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+    color: #090d16;
+    border: none;
+    padding: 12px 24px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3);
+  }
+
+  button:active {
+    transform: translateY(0);
+  }
+
+  .signal-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #334155;
+    margin-left: 8px;
+    vertical-align: middle;
+    transition: background 0.1s ease, box-shadow 0.1s ease;
+  }
+
+  .signal-dot.active {
+    background: #38bdf8;
+    box-shadow: 0 0 12px #38bdf8;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Interactive 3D Magic Cube -->
+  <div class="scene" title="Hover to spin faster!">
+    <div class="cube" id="cube">
+      <div class="face front"></div>
+      <div class="face back"></div>
+      <div class="face right"></div>
+      <div class="face left"></div>
+      <div class="face top"></div>
+      <div class="face bottom"></div>
+    </div>
+  </div>
+
+  <!-- Main Card -->
+  <div class="card">
+    <div class="tag">CLASSMATE TRANSMISSION // 2027</div>
+    <h1>Happy New Year 2027!</h1>
+    <p>
+      Wishing you a year full of solved puzzles, great grades, and awesome days ahead. Glad to have you as a classmate!
+    </p>
+
+    <div class="morse-box">
+      <div class="morse-code" id="morseDisplay">
+        .... .- .--. .--. -.-- / ..--- ----- ..--- --...
+      </div>
+      <div class="decoded-text" id="decodedText">
+        Decoded: "HAPPY 2027"
+      </div>
+    </div>
+
+    <button onclick="decodeMessage()">
+      Decode & Blink Signal <span class="signal-dot" id="signalLight"></span>
+    </button>
+  </div>
+
+  <script>
+    // Populate the 9 stickers on each of the 6 cube faces
+    document.querySelectorAll('.face').forEach(face => {
+      for (let i = 0; i < 9; i++) {
+        const sticker = document.createElement('div');
+        sticker.className = 'sticker';
+        face.appendChild(sticker);
+      }
+    });
+
+    // Morse code reveal + light blinker animation
+    let isPlaying = false;
+    function decodeMessage() {
+      const decoded = document.getElementById('decodedText');
+      const light = document.getElementById('signalLight');
+      decoded.classList.add('visible');
+
+      if (isPlaying) return;
+      isPlaying = true;
+
+      // Morse pattern for "2027" (..--- ----- ..--- --...)
+      const pattern = [
+        150, 150, 150, 150, 400, 150, 400, 150, 400, 400, // 2
+        400, 150, 400, 150, 400, 150, 400, 150, 400, 400, // 0
+        150, 150, 150, 150, 400, 150, 400, 150, 400, 400, // 2
+        400, 150, 400, 150, 150, 150, 150, 150, 150       // 7
+      ];
+
+      let i = 0;
+      function step() {
+        if (i >= pattern.length) {
+          light.classList.remove('active');
+          isPlaying = false;
+          return;
+        }
+        // Even indices = light ON, Odd indices = pause OFF
+        if (i % 2 === 0) {
+          light.classList.add('active');
+        } else {
+          light.classList.remove('active');
+        }
+        setTimeout(() => {
+          i++;
+          step();
+        }, pattern[i]);
+      }
+      step();
+    }
+  </script>
+
+</body>
+</html>

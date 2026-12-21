@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2027 // Signal Transmission</title>
+<style>
+  @import url('https://googleapis.com');
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: #06090f;
+    color: #e2e8f0;
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Ambient Background Canvas */
+  #bgCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Main Console Card */
+  .console {
+    position: relative;
+    z-index: 1;
+    background: rgba(11, 17, 30, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    backdrop-filter: blur(16px);
+    border-radius: 20px;
+    padding: 36px 32px;
+    max-width: 540px;
+    width: 100%;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65), inset 0 0 30px rgba(56, 189, 248, 0.05);
+  }
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: #38bdf8;
+    letter-spacing: 1px;
+  }
+
+  .status-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(56, 189, 248, 0.1);
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.2);
+  }
+
+  .beacon {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #1e293b;
+    transition: all 0.08s ease;
+  }
+
+  .beacon.active {
+    background: #38bdf8;
+    box-shadow: 0 0 16px #38bdf8, 0 0 32px #38bdf8;
+  }
+
+  h1 {
+    font-size: 2.2rem;
+    line-height: 1.15;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #ffffff 0%, #38bdf8 60%, #a855f7 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .subtitle {
+    color: #94a3b8;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+
+  /* Live Signal Visualizer */
+  .visualizer-wrap {
+    background: #04070d;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #waveCanvas {
+    width: 100%;
+    height: 60px;
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  .morse-stream {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    color: #a855f7;
+    letter-spacing: 2px;
+    min-height: 28px;
+    word-break: break-word;
+    text-align: center;
+  }
+
+  .decoded-banner {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.95rem;
+    color: #4ade80;
+    text-align: center;
+    margin-top: 8px;
+    min-height: 22px;
+    letter-spacing: 1px;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  button {
+    flex: 1;
+    background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+    color: #06090f;
+    border: none;
+    padding: 13px 18px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+  }
+
+  button.secondary {
+    background: rgba(30, 41, 59, 0.8);
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    flex: 0.6;
+  }
+
+  button.secondary:hover {
+    background: #1e293b;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Interactive Sandbox */
+  .sandbox {
+    border-top: 1px solid rgba(148, 163, 184, 0.15);
+    padding-top: 18px;
+  }
+
+  .sandbox label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  input {
+    flex: 1;
+    background: #04070d;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #f8fafc;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: #38bdf8;
+  }
+</style>
+</head>
+<body>
+
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="console">
+    <div class="header">
+      <span>FREQ // 20.27 MHz</span>
+      <div class="status-pill">
+        <span class="beacon" id="beacon"></span>
+        <span id="statusText">STANDBY</span>
+      </div>
+    </div>
+
+    <h1>Happy New Year 2027!</h1>
+    <p class="subtitle">
+      Incoming signal from your classmate: wishing you an awesome 2027 packed with great days, zero stress, and top grades.
+    </p>
+
+    <div class="visualizer-wrap">
+      <canvas id="waveCanvas"></canvas>
+      <div class="morse-stream" id="morseStream">.... .- .--. .--. -.-- / ..--- ----- ..--- --...</div>
+      <div class="decoded-banner" id="decodedBanner">[ PRESS TRANSMIT TO DECODE ]</div>
+    </div>
+
+    <div class="controls">
+      <button onclick="transmitMessage('HAPPY NEW YEAR 2027')">▶ Transmit & Decode</button>
+      <button class="secondary" id="soundToggle" onclick="toggleSound()">🔊 Sound: ON</button>
+    </div>
+
+    <div class="sandbox">
+      <label>Test Your Own Morse Signal</label>
+      <div class="input-row">
+        <input type="text" id="customInput" placeholder="Type anything (e.g. HELLO 2027)..." maxlength="28">
+        <button class="secondary" style="flex: 0.4;" onclick="transmitCustom()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MORSE_MAP = {
+      'A':'.-','B':'-...','C':'-.-.','D':'-..','E':'.','F':'..-.','G':'--.','H':'....',
+      'I':'..','J':'.---','K':'-.-','L':'.-..','M':'--','N':'-.','O':'---','P':'.--.',
+      'Q':'--.-','R':'.-.','S':'...','T':'-','U':'..-','V':'...-','W':'.--','X':'-..-',
+      'Y':'-.--','Z':'--..','0':'-----','1':'.----','2':'..---','3':'...--','4':'....-',
+      '5':'.....','6':'-....','7':'--...','8':'---..','9':'----.',' ':'/'
+    };
+
+    let soundEnabled = true;
+    let isTransmitting = false;
+    let signalActive = false;
+    let audioCtx = null;
+    let currentOsc = null;
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggle').textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+    }
+
+    function startTone() {
+      signalActive = true;
+      document.getElementById('beacon').classList.add('active');
+      if (!soundEnabled) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      currentOsc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      currentOsc.type = 'sine';
+      currentOsc.frequency.setValueAtTime(620, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      currentOsc.connect(gain);
+      gain.connect(audioCtx.destination);
+      currentOsc.start();
+    }
+
+    function stopTone() {
+      signalActive = false;
+      document.getElementById('beacon').classList.remove('active');
+      if (currentOsc) {
+        try { currentOsc.stop(); } catch (e) {}
+        currentOsc = null;
+      }
+    }
+
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    async function transmitMessage(text) {
+      if (isTransmitting) return;
+      isTransmitting = true;
+
+      const clean = text.toUpperCase().replace(/[^A-Z0-9 ]/g, '');
+      const morseStream = document.getElementById('morseStream');
+      const decodedBanner = document.getElementById('decodedBanner');
+      const statusText = document.getElementById('statusText');
+
+      statusText.textContent = 'RECEIVING';
+      morseStream.textContent = '';
+      decodedBanner.textContent = '';
+
+      const dot = 75;
+      let builtMorse = '';
+      let builtText = '';
+
+      for (let char of clean) {
+        const code = MORSE_MAP[char];
+        if (!code) continue;
+
+        if (code === '/') {
+          builtMorse += ' / ';
+          builtText += ' ';
+          morseStream.textContent = builtMorse;
+          decodedBanner.textContent = builtText;
+          await sleep(dot * 4);
+          continue;
+        }
+
+        for (let symbol of code) {
+          builtMorse += symbol;
+          morseStream.textContent = builtMorse;
+          startTone();
+          await sleep(symbol === '.' ? dot : dot * 3);
+          stopTone();
+          await sleep(dot);
+        }
+
+        builtMorse += ' ';
+        builtText += char;
+        morseStream.textContent = builtMorse;
+        decodedBanner.textContent = builtText;
+        await sleep(dot * 2);
+      }
+
+      statusText.textContent = 'COMPLETE';
+      isTransmitting = false;
+    }
+
+    function transmitCustom() {
+      const val = document.getElementById('customInput').value.trim();
+      if (val) transmitMessage(val);
+    }
+
+    // Live Oscilloscope Waveform Animation
+    const waveCanvas = document.getElementById('waveCanvas');
+    const wCtx = waveCanvas.getContext('2d');
+    let phase = 0;
+
+    function drawWave() {
+      waveCanvas.width = waveCanvas.offsetWidth;
+      waveCanvas.height = waveCanvas.offsetHeight;
+      const w = waveCanvas.width;
+      const h = waveCanvas.height;
+
+      wCtx.clearRect(0, 0, w, h);
+      wCtx.beginPath();
+      wCtx.lineWidth = 2.5;
+      wCtx.strokeStyle = signalActive ? '#38bdf8' : '#334155';
+
+      for (let x = 0; x < w; x++) {
+        const amp = signalActive ? (h * 0.36) * Math.sin((x / w) * Math.PI) : 2;
+        const y = h / 2 + Math.sin(x * 0.08 + phase) * amp;
+        if (x === 0) wCtx.moveTo(x, y);
+        else wCtx.lineTo(x, y);
+      }
+      wCtx.stroke();
+      phase += signalActive ? 0.35 : 0.05;
